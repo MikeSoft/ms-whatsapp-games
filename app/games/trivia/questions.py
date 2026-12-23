@@ -58,20 +58,10 @@ EXACTITUD
    estreno".
 
 DIFICULTAD
-10. Juegan adultos en un grupo de amigos y compiten entre ellos. Calibra para
-    que la pregunta media la acierte una de cada tres personas que conozcan
-    el tema, no todas.
-11. Aplica esta prueba a cada pregunta antes de darla: ¿se puede acertar sin
-    haber visto, leído o estudiado el tema, sólo por haber oído hablar de él?
-    Si la respuesta es sí, cámbiala. Lo que el tema tiene de más conocido no
-    da preguntas: da respuestas que todos saben.
-12. Pregunta por lo que sabe quien lo ha seguido de cerca: personajes
-    secundarios, episodios o capítulos concretos, cifras, fechas, frases
-    textuales, detalles de la trama, quién hizo qué y cuándo.
+{dificultad}
 13. El enunciado no puede contener la respuesta ni parte de ella. Si nombras a
     alguien en la pregunta, ese alguien no puede ser la solución.
-14. Reparte la dificultad dentro de la tanda: alguna asequible para que nadie
-    se quede a cero, la mayoría exigentes, y una o dos de verdad difíciles.
+{reparto}
 
 DIFICULTAD: LAS OPCIONES FALSAS
 15. Cada falsa es del mismo tipo y del mismo orden de magnitud que la
@@ -114,6 +104,45 @@ ESTILO
 25. Pregunta de una sola frase, máximo 200 caracteres. Opciones muy cortas,
     máximo 70 caracteres, sin numerarlas ni ponerles letras delante.
 26. No repitas pregunta ni tema dentro de la misma tanda."""
+
+
+#: Reglas 10-12 y 14 según a quién se le pregunta: (calibración, reparto).
+#:
+#: La normal apunta a un grupo cualquiera. Antes el único listón era el de
+#: quien domina el tema, y en un grupo variado casi nadie acertaba.
+_DIFICULTAD_GENERAL = (
+    """\
+10. Juega un grupo variado de amigos y familia, no aficionados al tema. Calibra
+    para que la pregunta media la acierte más o menos la mitad del grupo.
+11. Aplica esta prueba a cada pregunta antes de darla: ¿una persona adulta sin
+    interés especial por el tema ha oído hablar de la respuesta, en el
+    colegio, en las noticias, en la tele o en la calle? Si la respuesta es no,
+    cámbiala.
+12. Pregunta por lo importante y conocido del tema: sus figuras, obras, lugares
+    y hechos principales. Un año sólo si es una fecha célebre. Nada de
+    personajes secundarios, cargos técnicos, cifras exactas ni detalles que
+    sólo sabe quien lo ha estudiado.""",
+    """\
+14. Reparte la dificultad dentro de la tanda: un tercio fáciles, la mayoría del
+    resto intermedias, y como mucho una exigente. Empieza por una fácil.""",
+)
+
+_DIFICULTAD_EXPERTA = (
+    """\
+10. Juegan adultos en un grupo de amigos y compiten entre ellos. Calibra para
+    que la pregunta media la acierte una de cada tres personas que conozcan
+    el tema, no todas.
+11. Aplica esta prueba a cada pregunta antes de darla: ¿se puede acertar sin
+    haber visto, leído o estudiado el tema, sólo por haber oído hablar de él?
+    Si la respuesta es sí, cámbiala. Lo que el tema tiene de más conocido no
+    da preguntas: da respuestas que todos saben.
+12. Pregunta por lo que sabe quien lo ha seguido de cerca: personajes
+    secundarios, episodios o capítulos concretos, cifras, fechas, frases
+    textuales, detalles de la trama, quién hizo qué y cuándo.""",
+    """\
+14. Reparte la dificultad dentro de la tanda: alguna asequible para que nadie
+    se quede a cero, la mayoría exigentes, y una o dos de verdad difíciles.""",
+)
 
 
 @dataclass(frozen=True)
@@ -249,10 +278,17 @@ IDIOMAS: dict[str, str] = {"es": "español", "en": "inglés"}
 
 
 def system_for(brief: Brief) -> str:
-    """El prompt de generación, fijado al idioma de la partida."""
+    """El prompt de generación, fijado al idioma y al nivel de la partida."""
+    calibracion, reparto = (
+        _DIFICULTAD_EXPERTA if brief.level == "dificil" else _DIFICULTAD_GENERAL
+    )
     # Un replace y no un format: el prompt lleva el JSON de ejemplo con sus
     # llaves dentro, y format las tomaría por huecos suyos.
-    return SYSTEM.replace("{idioma}", IDIOMAS.get(brief.language, IDIOMAS["es"]))
+    return (
+        SYSTEM.replace("{idioma}", IDIOMAS.get(brief.language, IDIOMAS["es"]))
+        .replace("{dificultad}", calibracion)
+        .replace("{reparto}", reparto)
+    )
 
 
 def harden_system_for(brief: Brief) -> str:

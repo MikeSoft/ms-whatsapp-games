@@ -93,7 +93,7 @@ class TriviaGame(Game):
         key="trivia",
         title="Trivia",
         tagline="Preguntas contrarreloj: gana quien más acierte.",
-        aliases=("preguntas", "quiz", "concurso", "cultura general"),
+        aliases=("preguntas", "quiz", "concurso", "cultura general", "kahoot"),
         min_players=1,
         max_players=200,
         # Las preguntas las escribe el modelo, así que no se le pide al máster
@@ -143,7 +143,7 @@ class TriviaGame(Game):
         brief = self._brief or parse_brief(" ".join(self.ctx.args), self.ctx.settings)
         await self._announce(brief)
 
-        self.questions, generadas = await generate(self._llm(), brief, rng=self.rng)
+        self.questions, generadas = await self._write(brief)
         if not self.questions:
             await self.ctx.transport.send_group(self.t("no_questions"))
             return GameResult(status="aborted", error="sin preguntas utilizables")
@@ -162,6 +162,46 @@ class TriviaGame(Game):
 
         await self._publish_results()
         return self._result()
+
+    async def _write(self, brief: Brief) -> tuple[list[Question], bool]:
+        """Escribe el cuestionario y, si el modelo falla, avisa de por qué.
+
+        Con modelo propio hay una segunda oportunidad con el general: suelen
+        ser claves distintas, y que caduque una no es motivo para perder el
+        tema. Tras un timeout no se repite, que el grupo ya esperó bastante.
+        """
+        propio = self._llm()
+        general = self.ctx.llm
+        preguntas, generadas = await generate(propio, brief, rng=self.rng)
+        if generadas or not propio.available:
+            return preguntas, generadas
+
+        motivo = propio.last_failure
+        culpable = propio
+        if propio is not general and motivo != "timeout":
+            log.warning("trivia.retry_with_general", reason=motivo)
+            preguntas, generadas = await generate(general, brief, rng=self.rng)
+            if not generadas and general.last_failure:
+                motivo, culpable = general.last_failure, general
+
+        await self._report_failure(motivo, culpable)
+        return preguntas, generadas
+
+    async def _report_failure(self, motivo: str | None, llm: LLMClient) -> None:
+        """Le cuenta la causa a quien lanzó la partida, por privado.
+
+        Al grupo le basta con saber que no hubo tema. Va la categoría y no el
+        error del proveedor, que puede traer detalles de la cuenta.
+        """
+        clave_propia = self.ctx.settings.trivia_llm_api_key.strip()
+        usa_propia = llm is not self.ctx.llm and bool(clave_propia)
+        await self.ctx.transport.send_direct(
+            self.ctx.started_by,
+            self.t(
+                f"llm_failed.{motivo or 'unusable'}",
+                variable="TRIVIA_LLM_API_KEY" if usa_propia else "LLM_API_KEY",
+            ),
+        )
 
     def _llm(self) -> LLMClient:
         """El cliente con el que se escribe el cuestionario.

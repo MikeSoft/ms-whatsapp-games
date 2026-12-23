@@ -15,7 +15,7 @@ TEXTS: Catalogue = {
         "help": (
             "🎮 *Comandos del máster*\n\n"
             "`{prefix}juegos` — lista los juegos disponibles\n"
-            "`{prefix}juego <nombre>` — inicia una partida\n"
+            "`{prefix}juego <nombre>` — inicia una partida (o sólo `{prefix}<nombre>`)\n"
             "`{prefix}juego <nombre> ia` — con narración generada por el modelo\n"
             "`{prefix}estado` — qué hay en marcha ahora\n"
             "`{prefix}cancelar` — corta la partida en curso\n"
@@ -57,7 +57,7 @@ TEXTS: Catalogue = {
         "help": (
             "🎮 *Master commands*\n\n"
             "`{prefix}games` — list the available games\n"
-            "`{prefix}game <name>` — start a game\n"
+            "`{prefix}game <name>` — start a game (or just `{prefix}<name>`)\n"
             "`{prefix}game <name> ai` — with model-written narration\n"
             "`{prefix}status` — what is running right now\n"
             "`{prefix}cancel` — cut the current game short\n"

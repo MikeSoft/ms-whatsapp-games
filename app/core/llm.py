@@ -42,6 +42,11 @@ class LLMClient:
         self._settings = settings
         self._model: Any | None = None
         self._disabled_reason: str | None = None
+        #: Por qué falló la última llamada: ``auth``, ``quota``, ``timeout`` o
+        #: ``error``. ``None`` si respondió. Degradar en silencio está bien para
+        #: el grupo, pero una clave caducada no se arregla sola: quien llama
+        #: necesita poder contárselo a quien administra.
+        self.last_failure: str | None = None
 
         if not enabled:
             self._disabled_reason = "no se pidió narración con modelo"
@@ -131,6 +136,7 @@ class LLMClient:
         if self._model is None:
             return None
 
+        self.last_failure = None
         model = self._model
         overrides: dict[str, Any] = {}
         if temperature is not None:
@@ -160,14 +166,34 @@ class LLMClient:
         try:
             response = await asyncio.wait_for(model.ainvoke(messages), timeout=budget)
         except TimeoutError:
+            self.last_failure = "timeout"
             log.warning("llm.timeout", budget=budget)
             return None
         except Exception as exc:  # noqa: BLE001
-            log.warning("llm.invoke_failed", error=str(exc))
+            self.last_failure = _classify(exc)
+            log.warning("llm.invoke_failed", reason=self.last_failure, error=str(exc))
             return None
 
         content = getattr(response, "content", response)
         return _flatten_content(content)
+
+
+def _classify(exc: Exception) -> str:
+    """Reduce el error del proveedor a lo que cambia qué hay que hacer.
+
+    Se mira el código y no la clase para no atar esto a las excepciones de un
+    SDK. El texto sólo desempata el 400, que es lo que contesta Gemini a
+    algunas claves inválidas.
+    """
+    status = getattr(exc, "status_code", None)
+    if status in (401, 403) or (status == 400 and "api key" in str(exc).lower()):
+        return "auth"
+    if status == 429:
+        return "quota"
+    # El SDK envuelve su propio timeout en una clase que no hereda de TimeoutError.
+    if isinstance(exc, TimeoutError) or "Timeout" in type(exc).__name__:
+        return "timeout"
+    return "error"
 
 
 def _flatten_content(content: Any) -> str | None:

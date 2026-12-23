@@ -208,7 +208,9 @@ def parse_brief(text: str, settings: Settings) -> Brief:
     return Brief(
         topic=_clean_topic(resto),
         level=nivel,
-        harden=settings.trivia_harden,
+        # Endurecer sólo tiene sentido si se pidió difícil: en las demás
+        # partidas desharía la calibración para público general.
+        harden=settings.trivia_harden and nivel == "dificil",
         language=settings.game_language,
         reasoning_effort=(settings.trivia_llm_reasoning_effort or "").strip(),
         questions=_clamp(

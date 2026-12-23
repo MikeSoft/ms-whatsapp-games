@@ -6,8 +6,8 @@ WhatsApp poll.
 
 🌍 **English** · [Español](es/trivia.md)
 
-- **Command**: `#juego trivia <instruction>` · aliases `preguntas`,
-  `quiz`, `concurso`, `cultura general`
+- **Command**: `#juego trivia <instruction>` or `#trivia <instruction>` · aliases `preguntas`,
+  `quiz`, `concurso`, `cultura general`, `kahoot`
 - **No `ia` suffix needed**: without a model this game is not what it promises,
   so it declares that in its spec (`needs_llm=True`) and the orchestrator hands
   it the model without the master asking. There does have to **be** a model,
@@ -60,7 +60,7 @@ left over is the topic: **the model decides content, never mechanics**.
 | `15 preguntas` | How many | `TRIVIA_QUESTIONS` (10) |
 | `10 segundos` | How long each one lasts | `TRIVIA_SECONDS_PER_QUESTION` (10) |
 | `4 opciones` / `4 respuestas` | Alternatives per question | `TRIVIA_OPTIONS` (5) |
-| `difíciles`, `duras` | Raises the bar | normal calibration |
+| `difíciles`, `duras` | Aims at people who know the topic well, with a second review pass | general audience |
 | `fáciles`, `sencillas` | Lowers it | |
 
 The parsing survives how people actually write. From
@@ -130,8 +130,10 @@ The prompt lives in `app/games/trivia/questions.py`. What matters most:
   index of the correct option, so it has to commit to a rationale before
   choosing. It is never published; it stays in the trace for reviewing a
   question somebody disputes.
-- **Difficulty with an applicable test**: can it be answered without having
-  seen, read or studied the topic? If so, it is no good. Negative examples do
+- **Difficulty with an applicable test.** By default: would an adult with no
+  special interest in the topic have heard of the answer? If not, it is no
+  good. With `difíciles` it flips: if it can be answered without having seen,
+  read or studied the topic, it is no good. Negative examples do
   not work — naming "don't ask which city the Simpsons live in" suggests it —
   so the rule is stated positively.
 
@@ -165,6 +167,12 @@ shut, so nobody was called at all) or **there was one and it produced no valid
 question**, which does leave a `trivia.generation_short` in the log. If the
 warning shows up without that line, the problem is configuration, not the
 model.
+
+When there was a model and it failed, whoever launched the game also gets the
+cause in private: rejected key, quota, timeout, another error, or no question
+fit to publish. If the quiz has its own model, the general one is tried first
+(except after a timeout), and the private message goes out even if that saves
+the game, because the broken key is still there.
 
 ---
 
@@ -236,7 +244,7 @@ does not parse: the whole batch is lost, not the last question.
 | `TRIVIA_MAX_QUESTIONS` | `30` | Cap on what the command may ask for |
 | `TRIVIA_MAX_SECONDS` | `120` | Cap on the window |
 | `TRIVIA_LOCK_GROUP` | `true` | Mute the group while playing |
-| `TRIVIA_HARDEN` | `true` | Second review pass (another model call) |
+| `TRIVIA_HARDEN` | `true` | Second review pass, only for `difíciles` (another model call) |
 | `GAME_LANGUAGE` | `es` | Language the questions are written in: `es` or `en` |
 
 ---

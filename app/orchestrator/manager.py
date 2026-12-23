@@ -95,7 +95,11 @@ class Orchestrator:
             return
 
         is_manager = self.settings.is_manager(message.sender_id)
-        command = parse_command(message.text, prefix=self.settings.command_prefix)
+        command = parse_command(
+            message.text,
+            prefix=self.settings.command_prefix,
+            is_game=lambda words: registry.resolve_prefix(words)[0] is not None,
+        )
         session_id = self._session_for(message)
 
         # Encolar va primero y la escritura del histórico después: un voto o un

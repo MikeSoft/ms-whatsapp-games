@@ -6,8 +6,8 @@ encuesta de WhatsApp.
 
 [English](../quiz.md) · 🌍 **Español**
 
-- **Comando**: `#juego trivia <instrucción>` · alias `preguntas`,
-  `quiz`, `concurso`, `cultura general`
+- **Comando**: `#juego trivia <instrucción>` o `#trivia <instrucción>` · alias `preguntas`,
+  `quiz`, `concurso`, `cultura general`, `kahoot`
 - **No necesita el sufijo `ia`**: sin modelo el juego no es lo que promete, así
   que lo declara en su ficha (`needs_llm=True`) y el orquestador le entrega el
   modelo sin que el máster lo pida. Eso sí, **tiene que haber modelo**: sin
@@ -55,7 +55,7 @@ el tema: **la mecánica no la decide el modelo, sólo el contenido**.
 | `15 preguntas` | Cuántas | `TRIVIA_QUESTIONS` (10) |
 | `10 segundos` | Cuánto dura cada una | `TRIVIA_SECONDS_PER_QUESTION` (10) |
 | `4 opciones` / `4 respuestas` | Alternativas por pregunta | `TRIVIA_OPTIONS` (5) |
-| `difíciles`, `duras` | Sube la exigencia | calibración normal |
+| `difíciles`, `duras` | Apunta a quien domina el tema, con segunda pasada de revisión | público general |
 | `fáciles`, `sencillas` | La baja | |
 
 El parseo aguanta cómo escribe la gente. De
@@ -124,8 +124,10 @@ El prompt vive en `app/games/trivia/questions.py`. Lo que más importa:
   índice de la correcta, así que tiene que comprometerse con una razón antes
   de elegir. No se publica; queda en la traza para revisar una pregunta que
   alguien discuta.
-- **Dificultad con una prueba aplicable**: ¿se acierta sin haber visto, leído
-  o estudiado el tema? Si sí, no sirve. Los ejemplos negativos no funcionan
+- **Dificultad con una prueba aplicable.** Por defecto: ¿una persona adulta
+  sin interés especial por el tema ha oído hablar de la respuesta? Si no, no
+  sirve. Con `difíciles` se invierte: si se acierta sin haber visto, leído o
+  estudiado el tema, no sirve. Los ejemplos negativos no funcionan
   —nombrar «no preguntes en qué ciudad viven los Simpson» se lo sugiere—, así
   que la regla está en positivo.
 
@@ -158,6 +160,12 @@ que conviene no confundir: **no había modelo** (la puerta de `LLM_API_KEY`
 cerrada, y entonces no se llegó a llamar a nadie) o **lo hubo y no dio ni una
 pregunta válida**, que sí deja un `trivia.generation_short` en el log. Si el
 aviso aparece sin esa línea, el problema es de configuración, no del modelo.
+
+Cuando sí había modelo y falló, quien lanzó la partida recibe además la causa
+por privado: clave rechazada, cuota, timeout, otro error o ninguna pregunta
+publicable. Si el concurso tiene modelo propio, antes se prueba con el general
+(salvo tras un timeout), y el privado sale aunque eso salve la partida, porque
+la clave rota sigue ahí.
 
 ---
 
@@ -229,7 +237,7 @@ tanda entera, no la última pregunta.
 | `TRIVIA_MAX_QUESTIONS` | `30` | Tope de lo que puede pedir el comando |
 | `TRIVIA_MAX_SECONDS` | `120` | Tope de la ventana |
 | `TRIVIA_LOCK_GROUP` | `true` | Silenciar el grupo mientras se juega |
-| `TRIVIA_HARDEN` | `true` | Segunda pasada de revisión (otra llamada al modelo) |
+| `TRIVIA_HARDEN` | `true` | Segunda pasada de revisión, sólo con `difíciles` (otra llamada al modelo) |
 | `GAME_LANGUAGE` | `es` | Idioma en que se escriben las preguntas: `es` o `en` |
 
 ---

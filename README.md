@@ -200,7 +200,7 @@ Only the numbers in `MANAGER_NUMBER` are obeyed.
 | Command | What it does |
 |---|---|
 | `#juegos` | List the available games |
-| `#juego <name>` | Start a game |
+| `#juego <name>` | Start a game. `#<name>` on its own works too: `#trivia de cine` |
 | `#juego <name> ia` | Same, with model-written narration |
 | `#estado` | What is running right now |
 | `#cancelar` | Cut the current game short and reopen the group |

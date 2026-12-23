@@ -9,6 +9,7 @@ import pytest
 from app.config import Settings
 from app.core.inbox import MemoryInbox
 from app.core.llm import LLMClient
+from app.games.registry import resolve
 from app.games.trivia.brief import Brief, parse_brief
 from app.games.trivia.game import TriviaGame
 from app.games.trivia.questions import (
@@ -18,6 +19,7 @@ from app.games.trivia.questions import (
     output_budget,
     parse_questions,
     shuffle_options,
+    system_for,
 )
 from app.waha.models import Scope
 from tests.conftest import FakeTransport, inbound, make_context, make_settings
@@ -661,7 +663,7 @@ async def test_el_endurecido_sustituye_la_tanda_por_la_revisada(monkeypatch):
 
     monkeypatch.setattr(LLMClient, "complete_json", responde)
 
-    b = parse_brief("3 preguntas con 3 opciones", make_settings())
+    b = parse_brief("3 preguntas difíciles con 3 opciones", make_settings())
     preguntas, ok = await generate(
         LLMClient(_con_modelo()), b, rng=random.Random(1)
     )
@@ -682,7 +684,7 @@ async def test_si_la_revision_no_sirve_se_queda_la_tanda_original(monkeypatch):
 
     monkeypatch.setattr(LLMClient, "complete_json", responde)
 
-    b = parse_brief("3 preguntas con 3 opciones", make_settings())
+    b = parse_brief("3 preguntas difíciles con 3 opciones", make_settings())
     preguntas, ok = await generate(LLMClient(_con_modelo()), b, rng=random.Random(1))
 
     assert ok is True
@@ -699,7 +701,9 @@ async def test_con_el_endurecido_apagado_solo_hay_una_pasada(monkeypatch):
 
     monkeypatch.setattr(LLMClient, "complete_json", responde)
 
-    b = parse_brief("3 preguntas con 3 opciones", make_settings(trivia_harden=False))
+    b = parse_brief(
+        "3 preguntas difíciles con 3 opciones", make_settings(trivia_harden=False)
+    )
     await generate(LLMClient(_con_modelo()), b, rng=random.Random(1))
 
     assert len(llamadas) == 1
@@ -760,3 +764,117 @@ async def test_el_esfuerzo_de_razonamiento_llega_al_modelo(monkeypatch):
     sin = make_settings(trivia_harden=False)
     await generate(LLMClient(_con_modelo()), parse_brief("3 preguntas", sin))
     assert vistos[-1] == ""
+
+
+# =====================================================================
+# Cuando el modelo falla, alguien se entera
+# =====================================================================
+class _ErrorDeApi(Exception):
+    def __init__(self, status_code: int | None, texto: str = "fallo") -> None:
+        super().__init__(texto)
+        self.status_code = status_code
+
+
+class _ModeloRoto:
+    """Un chat model que siempre lanza lo mismo."""
+
+    def __init__(self, exc: Exception) -> None:
+        self._exc = exc
+
+    def bind(self, **_):
+        return self
+
+    async def ainvoke(self, _):
+        raise self._exc
+
+
+@pytest.mark.parametrize(
+    ("exc", "motivo"),
+    [
+        (_ErrorDeApi(401), "auth"),
+        (_ErrorDeApi(403), "auth"),
+        # Gemini contesta 400, y no 401, a algunas claves inválidas.
+        (_ErrorDeApi(400, "API key not valid. Please pass a valid API key."), "auth"),
+        (_ErrorDeApi(400, "bad request"), "error"),
+        (_ErrorDeApi(429), "quota"),
+        (TimeoutError(), "timeout"),
+        (_ErrorDeApi(None), "error"),
+    ],
+)
+async def test_el_cliente_recuerda_por_que_fallo(exc, motivo):
+    llm = LLMClient(_con_modelo())
+    llm._model = _ModeloRoto(exc)
+
+    assert await llm.complete_json("s", "u") is None
+    assert llm.last_failure == motivo
+
+
+async def test_si_la_clave_no_vale_se_le_dice_en_privado_a_quien_la_lanzo(monkeypatch):
+    """Una clave caducada pasó semanas sin que nadie se enterara.
+
+    El grupo sólo sabe que no hubo tema; la causa va por privado, que es cosa
+    de quien administra.
+    """
+    ctx, transport, _ = _mesa(monkeypatch, lambda n, o: [(ANA, o[0])])
+
+    async def rechazada(self, system, user, **kwargs):
+        self.last_failure = "auth"
+        return None
+
+    monkeypatch.setattr(LLMClient, "complete_json", rechazada)
+    result = await TriviaGame(ctx, brief=_rapido(), breather=0).run()
+
+    assert result.status == "finished"
+    privados = transport.dms_to(ctx.started_by)
+    assert len(privados) == 1
+    assert "LLM_API_KEY" in privados[0]
+    assert "LLM_API_KEY" not in transport.group_text()
+
+
+async def test_si_falla_el_modelo_propio_se_prueba_con_el_general(monkeypatch):
+    settings = make_settings(
+        llm_provider="deepseek",
+        llm_api_key="sk-buena",
+        trivia_llm_api_key="sk-caducada",
+    )
+    ctx, transport, _ = _mesa(
+        monkeypatch, lambda n, o: [(ANA, o[0])], settings=settings
+    )
+
+    async def segun_clave(self, system, user, **kwargs):
+        if self._settings.llm_api_key == "sk-caducada":
+            self.last_failure = "auth"
+            return None
+        return {"preguntas": PREGUNTAS}
+
+    monkeypatch.setattr(LLMClient, "complete_json", segun_clave)
+    juego = TriviaGame(ctx, brief=_rapido(), breather=0)
+    await juego.run()
+
+    assert {q.text for q in juego.questions} == {p["pregunta"] for p in PREGUNTAS}
+    assert "repertorio" not in transport.group_text()
+    # Se jugó bien, pero la clave rota sigue ahí y hay que saberlo.
+    assert "TRIVIA_LLM_API_KEY" in transport.dms_to(ctx.started_by)[0]
+
+
+def test_el_nombre_de_siempre_sigue_lanzando_el_concurso():
+    assert resolve("kahoot") is TriviaGame
+
+
+@pytest.mark.parametrize(
+    ("orden", "experta"),
+    [
+        ("preguntas de cine", False),
+        ("preguntas fáciles de cine", False),
+        ("preguntas difíciles de cine", True),
+    ],
+)
+def test_solo_se_juega_para_expertos_si_se_pide(orden, experta):
+    """El listón de experto dejaba a cero a un grupo cualquiera."""
+    b = parse_brief(orden, make_settings(trivia_harden=True))
+    prompt = system_for(b)
+
+    assert b.harden is experta
+    assert ("una de cada tres" in prompt) is experta
+    assert ("grupo variado" in prompt) is not experta
+    assert "{dificultad}" not in prompt and "{reparto}" not in prompt

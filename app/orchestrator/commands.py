@@ -7,6 +7,7 @@ configurable (``COMMAND_PREFIX``, por defecto ``!``).
 from __future__ import annotations
 
 import unicodedata
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 
@@ -65,11 +66,21 @@ def _strip_accents(value: str) -> str:
     return "".join(ch for ch in decomposed if not unicodedata.combining(ch))
 
 
-def parse_command(text: str, *, prefix: str = "#") -> Command | None:
+def parse_command(
+    text: str,
+    *,
+    prefix: str = "#",
+    is_game: Callable[[list[str]], bool] | None = None,
+) -> Command | None:
     """Extrae un comando de un mensaje. ``None`` si no lo es.
 
     Es tolerante con mayúsculas y acentos: ``#Juego``, ``#catálogo`` y
     ``#CANCELAR`` funcionan igual.
+
+    ``is_game`` dice si unas palabras empiezan por el nombre de un juego. Con
+    él, ``#trivia de cine`` equivale a ``#juego trivia de cine``: es lo que la
+    gente escribe por instinto, y callar parece una avería. Se recibe como
+    función para que el parser no dependa del registro de juegos.
     """
     raw = (text or "").strip()
     if not raw or not prefix or not raw.startswith(prefix):
@@ -83,7 +94,11 @@ def parse_command(text: str, *, prefix: str = "#") -> Command | None:
     head = _strip_accents(parts[0]).lower()
     canonical = _LOOKUP.get(head)
     if canonical is None:
-        return None
+        # Los comandos van primero: un juego no puede tapar a "#cancelar".
+        if is_game is None or not is_game(parts):
+            return None
+        canonical = "juego"
+        parts = [canonical, *parts]
 
     args: list[str] = []
     flags: set[str] = set()

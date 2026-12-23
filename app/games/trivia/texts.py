@@ -25,6 +25,23 @@ TEXTS: Catalogue = {
             "⚠️ No pude generar preguntas del tema pedido, así que van "
             "preguntas de cultura general del repertorio de siempre."
         ),
+        "llm_failed.auth": (
+            "🔑 El proveedor del modelo rechazó la clave al escribir las preguntas. "
+            "Revisá {variable} y recreá el servicio."
+        ),
+        "llm_failed.quota": (
+            "📉 El modelo rechazó la petición por cuota al escribir las preguntas "
+            "({variable}). Esperá un rato o revisá el plan."
+        ),
+        "llm_failed.timeout": "⏱️ El modelo tardó demasiado en escribir las preguntas.",
+        "llm_failed.error": (
+            "⚠️ Falló la llamada al modelo al escribir las preguntas. El detalle "
+            "está en el log, en llm.invoke_failed."
+        ),
+        "llm_failed.unusable": (
+            "⚠️ El modelo respondió, pero ninguna pregunta era publicable. Probá "
+            "con otro tema."
+        ),
         "poll_failed": "⚠️ No pude publicar la pregunta {number}. Sigo con la siguiente.",
         "unlocked_after_silence": (
             "🔊 Nadie pudo responder la primera pregunta, así que reabro el chat "
@@ -56,6 +73,23 @@ TEXTS: Catalogue = {
         "fallback_bank": (
             "⚠️ I could not generate questions on the topic you asked for, so here "
             "come general knowledge ones from the usual set."
+        ),
+        "llm_failed.auth": (
+            "🔑 The model provider rejected the key while writing the questions. "
+            "Check {variable} and recreate the service."
+        ),
+        "llm_failed.quota": (
+            "📉 The model turned the request down over quota while writing the "
+            "questions ({variable}). Wait a while or check the plan."
+        ),
+        "llm_failed.timeout": "⏱️ The model took too long to write the questions.",
+        "llm_failed.error": (
+            "⚠️ The call to the model failed while writing the questions. The "
+            "detail is in the log, under llm.invoke_failed."
+        ),
+        "llm_failed.unusable": (
+            "⚠️ The model answered, but no question was fit to publish. Try "
+            "another topic."
         ),
         "poll_failed": "⚠️ I could not publish question {number}. Moving on to the next.",
         "unlocked_after_silence": (

@@ -200,7 +200,7 @@ Sólo los aceptan los números de `MANAGER_NUMBER`.
 | Comando | Qué hace |
 |---|---|
 | `#juegos` | Lista los juegos disponibles |
-| `#juego <nombre>` | Inicia una partida |
+| `#juego <nombre>` | Inicia una partida. También vale `#<nombre>` a secas: `#trivia de cine` |
 | `#juego <nombre> ia` | Igual, con narración generada por el modelo |
 | `#estado` | Qué partidas hay en marcha |
 | `#cancelar` | Corta la partida y reabre el grupo |

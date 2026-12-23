@@ -189,6 +189,7 @@ class Settings(BaseSettings):
     # las preguntas salen igual de buenas. Vacío no manda el parámetro, que no
     # todos los proveedores aceptan.
     trivia_llm_reasoning_effort: str = ""
+    # Sólo cuando se piden preguntas difíciles.
     # Segunda pasada: el modelo revisa su propia tanda y cambia las preguntas
     # que se pueden acertar sin conocer el tema. Cuesta otra llamada —unos
     # cinco segundos— y es lo único que de verdad sube la dificultad: pedirlo

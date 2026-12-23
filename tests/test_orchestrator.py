@@ -438,3 +438,35 @@ async def test_sin_saber_quien_la_lanzo_no_se_avisa_a_nadie(orchestrator):
     assert not [chat for chat, text in outbox if text.startswith("🏁")]
 
     await orch.shutdown()
+
+
+# ============================================================= atajo
+@pytest.mark.parametrize(
+    ("texto", "juego", "args"),
+    [
+        ("#kahoot", "trivia", []),
+        ("#Kahoot 5 preguntas de cine", "trivia", ["5", "preguntas", "de", "cine"]),
+        ("#hombres lobo", "werewolves", []),
+    ],
+)
+async def test_el_nombre_del_juego_a_secas_lo_lanza(orchestrator, texto, juego, args):
+    """``#kahoot`` se quedaba sin respuesta y parecía que el webhook fallaba."""
+    orch, _, _ = orchestrator()
+    await orch.handle(_cmd(texto))
+
+    partida = orch._games[GROUP_ID]
+    assert partida.game_key == juego
+    assert partida.game.ctx.args == args
+    await orch.cancel(GROUP_ID)
+
+
+async def test_el_atajo_ignora_hashtags_y_a_quien_no_es_master(orchestrator):
+    orch, outbox, _ = orchestrator()
+    await orch.handle(_cmd("#paz"))
+    await orch.handle(_cmd("#kahootero"))
+    await orch.handle(
+        inbound("573009999999@c.us", "#kahoot", scope=Scope.GROUP, chat_id=GROUP_ID)
+    )
+
+    assert not orch._games
+    assert outbox == []

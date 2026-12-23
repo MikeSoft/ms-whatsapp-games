@@ -1,7 +1,7 @@
 """Lo que el concurso le escribe a la gente, en los dos idiomas.
 
 El cuestionario lo escribe el modelo y sale en el idioma que se le pida (ver
-:mod:`app.games.kahoot.questions`); esto es el marco: anuncios, avisos,
+:mod:`app.games.trivia.questions`); esto es el marco: anuncios, avisos,
 respuestas correctas y clasificación.
 """
 

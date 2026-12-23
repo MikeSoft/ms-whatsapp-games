@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.games.kahoot.texts import TEXTS as KAHOOT_TEXTS
+from app.games.trivia.texts import TEXTS as TRIVIA_TEXTS
 from app.games.werewolf.game import WerewolfGame
 from app.games.werewolf.parsing import is_abstention, looks_like_join, parse_witch_choice
 from app.games.werewolf.prompts import FALLBACKS, FILLERS, system_for
@@ -20,8 +20,8 @@ from app.orchestrator.texts import TEXTS as ORCHESTRATOR_TEXTS
 from tests.conftest import fast_timers, make_settings, render_mentions
 
 CATALOGOS = {
-    "hombreslobo": WEREWOLF_TEXTS,
-    "kahoot": KAHOOT_TEXTS,
+    "werewolves": WEREWOLF_TEXTS,
+    "trivia": TRIVIA_TEXTS,
     "orquestador": ORCHESTRATOR_TEXTS,
 }
 

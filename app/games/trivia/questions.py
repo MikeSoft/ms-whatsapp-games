@@ -17,18 +17,18 @@ from dataclasses import dataclass
 from typing import Any
 
 from app.core.llm import LLMClient
-from app.games.kahoot import arithmetic
-from app.games.kahoot.brief import Brief
+from app.games.trivia import arithmetic
+from app.games.trivia.brief import Brief
 from app.logging_conf import get_logger
 
-log = get_logger("kahoot")
+log = get_logger("trivia")
 
 #: Límites de las encuestas de WhatsApp.
 MAX_QUESTION_CHARS = 240
 MAX_OPTION_CHARS = 90
 
 SYSTEM = """\
-Escribes preguntas de concurso tipo Kahoot para jugar por WhatsApp, en {idioma}.
+Escribes preguntas de concurso tipo trivia para jugar por WhatsApp, en {idioma}.
 
 FORMATO
 1. Devuelves únicamente un objeto JSON, sin texto alrededor ni vallas de código.
@@ -225,7 +225,7 @@ async def harden(
     revisadas = parse_questions(data, options=brief.options)
     if len(revisadas) < len(preguntas):
         log.info(
-            "kahoot.harden_discarded",
+            "trivia.harden_discarded",
             antes=len(preguntas),
             despues=len(revisadas),
         )
@@ -368,19 +368,19 @@ def parse_questions(data: Any, *, options: int) -> list[Question]:
         # motivos que ahí no significan nada.
         es_cuenta = arithmetic.find_expression(pregunta.text) is not None
         if not es_cuenta and _answer_in_question(pregunta):
-            log.info("kahoot.answer_leaked", pregunta=pregunta.text)
+            log.info("trivia.answer_leaked", pregunta=pregunta.text)
             continue
         if arithmetic.check(pregunta.text, pregunta.answer) is False:
             # El único tema cuyo resultado se puede comprobar sin preguntar a
             # nadie. Una cuenta mal puesta se discute y no hay defensa.
             log.info(
-                "kahoot.bad_arithmetic",
+                "trivia.bad_arithmetic",
                 pregunta=pregunta.text,
                 daba=pregunta.answer,
             )
             continue
         if any(_too_similar(pregunta, previa) for previa in preguntas):
-            log.info("kahoot.near_duplicate", pregunta=pregunta.text)
+            log.info("trivia.near_duplicate", pregunta=pregunta.text)
             continue
 
         preguntas.append(pregunta)
@@ -513,7 +513,7 @@ async def generate(
                 preguntas = await harden(llm, brief, preguntas)
             return shuffle_options(preguntas, rng), True
         log.warning(
-            "kahoot.generation_short",
+            "trivia.generation_short",
             pedidas=brief.questions,
             validas=len(preguntas),
             tema=brief.topic_or_default,

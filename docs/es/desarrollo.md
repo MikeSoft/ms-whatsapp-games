@@ -61,8 +61,8 @@ poniendo la suite roja sin que nadie hubiera tocado código.
 | `tests/test_soak.py` | Muchas partidas con jugadores caóticos + invariantes |
 | `tests/test_inbox.py` | Memoria y Redis con los **mismos** casos |
 | `tests/test_mentions.py` | Etiquetado de contactos y de nombres en prosa |
-| `tests/test_kahoot.py` | Instrucción, validación de preguntas, tandas completas |
-| `tests/test_kahoot_aritmetica.py` | Evaluación de operaciones y lo que se rechaza |
+| `tests/test_trivia.py` | Instrucción, validación de preguntas, tandas completas |
+| `tests/test_trivia_aritmetica.py` | Evaluación de operaciones y lo que se rechaza |
 | `tests/test_waha_client.py` | Reintentos, degradación, forma de las peticiones |
 | `tests/test_api.py` | Endpoints, firma, encaminamiento |
 

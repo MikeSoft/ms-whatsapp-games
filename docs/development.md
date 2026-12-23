@@ -62,8 +62,8 @@ having touched code.
 | `tests/test_soak.py` | Many games with chaotic players + invariants |
 | `tests/test_inbox.py` | Memory and Redis against the **same** cases |
 | `tests/test_mentions.py` | Tagging contacts, and names written in prose |
-| `tests/test_kahoot.py` | The instruction, question validation, whole rounds |
-| `tests/test_kahoot_aritmetica.py` | Evaluating expressions and what gets rejected |
+| `tests/test_trivia.py` | The instruction, question validation, whole rounds |
+| `tests/test_trivia_aritmetica.py` | Evaluating expressions and what gets rejected |
 | `tests/test_waha_client.py` | Retries, degradation, the shape of the requests |
 | `tests/test_api.py` | Endpoints, signature, routing |
 

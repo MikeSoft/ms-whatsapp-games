@@ -320,7 +320,7 @@ async def test_sqlite_aguanta_escrituras_concurrentes_de_varias_fuentes(tmpdir_p
     store = Store(f"sqlite+aiosqlite:///{tmpdir_path}/games.db")
     await store.init()
     await store.create_game_session(
-        "s-1", game_key="hombreslobo", group_id=GROUP_ID, started_by=MANAGER
+        "s-1", game_key="werewolves", group_id=GROUP_ID, started_by=MANAGER
     )
 
     mensajes = [
@@ -359,7 +359,7 @@ async def test_dos_partidas_escriben_su_traza_sin_pisarse(tmpdir_path):
     await store.init()
     for sid, grupo in (("A", "120a@g.us"), ("B", "120b@g.us")):
         await store.create_game_session(
-            sid, game_key="hombreslobo", group_id=grupo, started_by=MANAGER
+            sid, game_key="werewolves", group_id=grupo, started_by=MANAGER
         )
 
     async def traza(sid: str):
@@ -468,10 +468,10 @@ async def test_el_orquestador_lleva_dos_grupos_en_paralelo(monkeypatch):
     grupo_a, grupo_b = "120000000000a@g.us", "120000000000b@g.us"
     await asyncio.gather(
         orch.handle(
-            inbound(MANAGER, "#juego hombreslobo", scope=Scope.GROUP, chat_id=grupo_a)
+            inbound(MANAGER, "#juego werewolves", scope=Scope.GROUP, chat_id=grupo_a)
         ),
         orch.handle(
-            inbound(MANAGER, "#juego hombreslobo", scope=Scope.GROUP, chat_id=grupo_b)
+            inbound(MANAGER, "#juego werewolves", scope=Scope.GROUP, chat_id=grupo_b)
         ),
     )
 
@@ -550,7 +550,7 @@ async def test_el_webhook_encola_mientras_el_grafo_recoge(monkeypatch):
     )
 
     await orch.handle(
-        inbound(MANAGER, "#juego hombreslobo", scope=Scope.GROUP, chat_id=GROUP_ID)
+        inbound(MANAGER, "#juego werewolves", scope=Scope.GROUP, chat_id=GROUP_ID)
     )
 
     # 12 personas se apuntan en paralelo, con ruido intercalado.
@@ -696,7 +696,7 @@ async def test_escrituras_masivas_en_sqlite_terminan_en_un_tiempo_razonable(tmpd
     store = Store(f"sqlite+aiosqlite:///{tmpdir_path}/carga.db")
     await store.init()
     await store.create_game_session(
-        "s", game_key="hombreslobo", group_id=GROUP_ID, started_by=MANAGER
+        "s", game_key="werewolves", group_id=GROUP_ID, started_by=MANAGER
     )
 
     total = 300

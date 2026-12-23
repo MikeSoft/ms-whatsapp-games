@@ -2,7 +2,7 @@
 
 > Este documento es la referencia para **escribir código**. Para jugar, el
 > [README](../../README.es.md); para las reglas de cada juego,
-> [El Hombre Lobo](hombreslobo.md) y [el concurso](kahoot.md).
+> [Werewolves](werewolves.md) y [el concurso](trivia.md).
 
 [English](../architecture.md) · 🌍 **Español**
 
@@ -98,9 +98,9 @@ tocan sólo esos dos ficheros.
 | `app/games/transport.py` | `Transport` sobre WAHA, fijado a un grupo | — |
 | `app/games/mentions.py` | Compone mensajes etiquetando contactos | — |
 | `app/games/recruit.py` | Reclutamiento en lenguaje natural (reutilizable) | Mejorar la detección de inscripciones |
-| `app/games/werewolf/` | [El Hombre Lobo](hombreslobo.md): grafo de LangGraph, roles, narrador | — |
+| `app/games/werewolf/` | [Werewolves](werewolves.md): grafo de LangGraph, roles, narrador | — |
 | `app/games/werewolf/nodes/` | Un módulo por fase: `recruitment`, `night`, `day`, `ending`, y la `base` común | El comportamiento de una fase |
-| `app/games/kahoot/` | [El concurso](kahoot.md): instrucción, generación, aritmética | — |
+| `app/games/trivia/` | [El concurso](trivia.md): instrucción, generación, aritmética | — |
 | `app/games/<juego>/` | **Tu juego** | Aquí escribes |
 
 Los dos juegos incluidos son deliberadamente distintos por dentro: El Hombre
@@ -187,8 +187,8 @@ datos = await ctx.llm.complete_json(sistema, usuario)  # None si falla
 si el proveedor falla. Todo lo que llame al LLM tiene que funcionar con
 `LLM_PROVIDER=none`.
 
-Y una regla de seguridad estructural: **no le pases secretos al modelo**. En El
-Hombre Lobo el narrador nunca recibe el reparto de roles, así que ni una
+Y una regla de seguridad estructural: **no le pases secretos al modelo**. En
+Werewolves el narrador nunca recibe el reparto de roles, así que ni una
 inyección desde el nombre de WhatsApp de alguien podría filtrarlo — no está en
 su contexto. Pásale sólo los hechos públicos que necesite.
 

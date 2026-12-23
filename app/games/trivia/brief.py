@@ -1,6 +1,6 @@
 """Lectura de la instrucción que escribe el máster.
 
-``#juego kahoot 15 preguntas de 10 segundos sobre cine de los ochenta``
+``#juego trivia 15 preguntas de 10 segundos sobre cine de los ochenta``
 
 Los números se sacan con expresiones regulares y lo que sobra es el tema. Se
 hace así a propósito: cuántas preguntas hay, cuánto duran y cuántas opciones
@@ -208,21 +208,21 @@ def parse_brief(text: str, settings: Settings) -> Brief:
     return Brief(
         topic=_clean_topic(resto),
         level=nivel,
-        harden=settings.kahoot_harden,
+        harden=settings.trivia_harden,
         language=settings.game_language,
-        reasoning_effort=(settings.kahoot_llm_reasoning_effort or "").strip(),
+        reasoning_effort=(settings.trivia_llm_reasoning_effort or "").strip(),
         questions=_clamp(
             found["questions"],
-            settings.kahoot_questions,
+            settings.trivia_questions,
             1,
-            settings.kahoot_max_questions,
+            settings.trivia_max_questions,
         ),
         seconds=_clamp(
             found["seconds"],
-            settings.kahoot_seconds_per_question,
+            settings.trivia_seconds_per_question,
             3,
-            settings.kahoot_max_seconds,
+            settings.trivia_max_seconds,
         ),
         # El tope de 12 es de WhatsApp, no nuestro.
-        options=_clamp(found["options"], settings.kahoot_options, 2, 12),
+        options=_clamp(found["options"], settings.trivia_options, 2, 12),
     )

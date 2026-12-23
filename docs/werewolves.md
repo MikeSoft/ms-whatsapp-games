@@ -1,12 +1,12 @@
-# Werewolf
+# Werewolves
 
 The Werewolves of Castronegro, refereed by the bot. It deals roles by private
 chat, mutes the group at night, collects the hidden actions, narrates the dawn
 and runs the daytime vote.
 
-🌍 **English** · [Español](es/hombreslobo.md)
+🌍 **English** · [Español](es/werewolves.md)
 
-- **Command**: `#juego hombreslobo` · aliases `hombres lobo`, `hombre lobo`,
+- **Command**: `#juego werewolves` · aliases `hombres lobo`, `hombre lobo`,
   `loboso`, `lobos`, `lobo`, `werewolf`, `castronegro`, `hl`
 - **No `ia` suffix needed**: model narration is part of how this game plays, so
   it declares that in its spec (`needs_llm=True`) and the orchestrator hands it
@@ -26,7 +26,7 @@ and runs the daytime vote.
 ## What a game looks like
 
 ```
-Master  ›  #juego hombreslobo
+Master  ›  #juego werewolves
 
 Bot     ›  🌫️ Una niebla densa baja de la montaña…
            🐺 EL HOMBRE LOBO — se abren las inscripciones.

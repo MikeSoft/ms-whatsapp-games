@@ -1,4 +1,4 @@
-# Kahoot
+# Trivia
 
 Concurso de preguntas contrarreloj. El máster pide un tema en lenguaje
 corriente, el modelo escribe el cuestionario y se publica de una en una como
@@ -6,7 +6,7 @@ encuesta de WhatsApp.
 
 [English](../quiz.md) · 🌍 **Español**
 
-- **Comando**: `#juego kahoot <instrucción>` · alias `trivia`, `preguntas`,
+- **Comando**: `#juego trivia <instrucción>` · alias `preguntas`,
   `quiz`, `concurso`, `cultura general`
 - **No necesita el sufijo `ia`**: sin modelo el juego no es lo que promete, así
   que lo declara en su ficha (`needs_llm=True`) y el orquestador le entrega el
@@ -20,7 +20,7 @@ encuesta de WhatsApp.
 ## Cómo se ve una partida
 
 ```
-Máster  ›  #juego kahoot 10 preguntas de historia de Colombia
+Máster  ›  #juego trivia 10 preguntas de historia de Colombia
 
 Bot     ›  🧠 CONCURSO DE PREGUNTAS
            Tema: historia de Colombia
@@ -52,9 +52,9 @@ el tema: **la mecánica no la decide el modelo, sólo el contenido**.
 | Se escribe | Qué cambia | Por defecto |
 |---|---|---|
 | `de historia de Roma`, `sobre cine` | El tema | cultura general |
-| `15 preguntas` | Cuántas | `KAHOOT_QUESTIONS` (10) |
-| `10 segundos` | Cuánto dura cada una | `KAHOOT_SECONDS_PER_QUESTION` (10) |
-| `4 opciones` / `4 respuestas` | Alternativas por pregunta | `KAHOOT_OPTIONS` (5) |
+| `15 preguntas` | Cuántas | `TRIVIA_QUESTIONS` (10) |
+| `10 segundos` | Cuánto dura cada una | `TRIVIA_SECONDS_PER_QUESTION` (10) |
+| `4 opciones` / `4 respuestas` | Alternativas por pregunta | `TRIVIA_OPTIONS` (5) |
 | `difíciles`, `duras` | Sube la exigencia | calibración normal |
 | `fáciles`, `sencillas` | La baja | |
 
@@ -111,7 +111,7 @@ validación descarta y sin margen cada descarte dejaría la tanda corta.
 
 ### Lo que se le exige al modelo
 
-El prompt vive en `app/games/kahoot/questions.py`. Lo que más importa:
+El prompt vive en `app/games/trivia/questions.py`. Lo que más importa:
 
 - **Distractores reconocibles, no relleno.** Del mismo tipo y magnitud que la
   correcta, y candidatos que alguien llegue a considerar: si se pregunta la
@@ -156,7 +156,7 @@ nada depende del modelo para funcionar.
 Ese aviso —*"⚠️ No pude generar preguntas del tema pedido"*— sale en dos casos
 que conviene no confundir: **no había modelo** (la puerta de `LLM_API_KEY`
 cerrada, y entonces no se llegó a llamar a nadie) o **lo hubo y no dio ni una
-pregunta válida**, que sí deja un `kahoot.generation_short` en el log. Si el
+pregunta válida**, que sí deja un `trivia.generation_short` en el log. Si el
 aviso aparece sin esa línea, el problema es de configuración, no del modelo.
 
 ---
@@ -199,16 +199,16 @@ esperar; una escena narrada a mitad de partida, no.
 
 | Variable | Para qué |
 |---|---|
-| `KAHOOT_LLM_MODEL` | Modelo. Vacío usa `LLM_MODEL` |
-| `KAHOOT_LLM_BASE_URL` | Otro proveedor entero. Vacío usa `LLM_BASE_URL` |
-| `KAHOOT_LLM_API_KEY` | Su clave. Vacío usa `LLM_API_KEY` |
-| `KAHOOT_LLM_REASONING_EFFORT` | `none`/`low`/`medium`/`high`, en modelos que razonan |
+| `TRIVIA_LLM_MODEL` | Modelo. Vacío usa `LLM_MODEL` |
+| `TRIVIA_LLM_BASE_URL` | Otro proveedor entero. Vacío usa `LLM_BASE_URL` |
+| `TRIVIA_LLM_API_KEY` | Su clave. Vacío usa `LLM_API_KEY` |
+| `TRIVIA_LLM_REASONING_EFFORT` | `none`/`low`/`medium`/`high`, en modelos que razonan |
 
 > **Estas cuatro eligen *qué* modelo, nunca *si* hay modelo.** La puerta
 > maestra es `LLM_API_KEY`: si está vacía, el orquestador entrega un cliente
-> apagado y `Kahoot._llm()` lo devuelve tal cual sin mirar ninguna de estas
+> apagado y `Trivia._llm()` lo devuelve tal cual sin mirar ninguna de estas
 > variables. Decidir gastar API sigue siendo del despliegue, no del juego. Con
-> un `KAHOOT_LLM_API_KEY` puesto y `LLM_API_KEY` vacía, el concurso **no**
+> un `TRIVIA_LLM_API_KEY` puesto y `LLM_API_KEY` vacía, el concurso **no**
 > genera preguntas.
 
 **Acotar el razonamiento importa mucho.** Medido con `gemini-3.8-flash` sobre
@@ -223,13 +223,13 @@ tanda entera, no la última pregunta.
 
 | Variable | Por defecto | Para qué |
 |---|---|---|
-| `KAHOOT_QUESTIONS` | `10` | Cuántas preguntas |
-| `KAHOOT_SECONDS_PER_QUESTION` | `10` | Ventana de cada una |
-| `KAHOOT_OPTIONS` | `5` | Alternativas por pregunta |
-| `KAHOOT_MAX_QUESTIONS` | `30` | Tope de lo que puede pedir el comando |
-| `KAHOOT_MAX_SECONDS` | `120` | Tope de la ventana |
-| `KAHOOT_LOCK_GROUP` | `true` | Silenciar el grupo mientras se juega |
-| `KAHOOT_HARDEN` | `true` | Segunda pasada de revisión (otra llamada al modelo) |
+| `TRIVIA_QUESTIONS` | `10` | Cuántas preguntas |
+| `TRIVIA_SECONDS_PER_QUESTION` | `10` | Ventana de cada una |
+| `TRIVIA_OPTIONS` | `5` | Alternativas por pregunta |
+| `TRIVIA_MAX_QUESTIONS` | `30` | Tope de lo que puede pedir el comando |
+| `TRIVIA_MAX_SECONDS` | `120` | Tope de la ventana |
+| `TRIVIA_LOCK_GROUP` | `true` | Silenciar el grupo mientras se juega |
+| `TRIVIA_HARDEN` | `true` | Segunda pasada de revisión (otra llamada al modelo) |
 | `GAME_LANGUAGE` | `es` | Idioma en que se escriben las preguntas: `es` o `en` |
 
 ---

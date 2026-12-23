@@ -18,7 +18,7 @@ if TYPE_CHECKING:  # pragma: no cover
 log = get_logger("games")
 
 #: Paquetes de juegos incluidos de serie.
-BUILTIN_MODULES = ("app.games.werewolf.game", "app.games.kahoot.game")
+BUILTIN_MODULES = ("app.games.werewolf.game", "app.games.trivia.game")
 
 _REGISTRY: dict[str, type[Game]] = {}
 _ALIASES: dict[str, str] = {}
@@ -78,7 +78,7 @@ def resolve_prefix(words: list[str]) -> tuple[type[Game] | None, list[str]]:
 
     Hace falta porque las dos cosas viven en la misma línea y ninguna tiene
     delimitador: ``#juego hombres lobo`` es un nombre de dos palabras, y
-    ``#juego kahoot preguntas de cine`` es un nombre de una y una instrucción
+    ``#juego trivia preguntas de cine`` es un nombre de una y una instrucción
     de tres. Se prueba el prefijo más largo primero, así que un nombre
     compuesto gana sobre su primera palabra.
     """

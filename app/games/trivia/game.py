@@ -20,16 +20,16 @@ from dataclasses import dataclass, field
 
 from app.core.llm import LLMClient
 from app.games.base import Game, GameResult, GameSpec
-from app.games.kahoot.brief import Brief, parse_brief
-from app.games.kahoot.questions import Question, generate
-from app.games.kahoot.texts import TEXTS
 from app.games.mentions import GroupText
 from app.games.registry import register
+from app.games.trivia.brief import Brief, parse_brief
+from app.games.trivia.questions import Question, generate
+from app.games.trivia.texts import TEXTS
 from app.i18n import Texts
 from app.logging_conf import get_logger
 from app.waha.models import InboundMessage
 
-log = get_logger("kahoot")
+log = get_logger("trivia")
 
 #: Respiro entre el cierre de una pregunta y la siguiente, para que el grupo
 #: vea desaparecer la encuesta antes de que aparezca otra.
@@ -86,14 +86,14 @@ class Scoreboard:
 
 
 @register
-class KahootGame(Game):
+class TriviaGame(Game):
     """Concurso de preguntas por encuestas de WhatsApp."""
 
     spec = GameSpec(
-        key="kahoot",
-        title="Kahoot",
+        key="trivia",
+        title="Trivia",
         tagline="Preguntas contrarreloj: gana quien más acierte.",
-        aliases=("preguntas", "trivia", "quiz", "concurso", "cultura general"),
+        aliases=("preguntas", "quiz", "concurso", "cultura general"),
         min_players=1,
         max_players=200,
         # Las preguntas las escribe el modelo, así que no se le pide al máster
@@ -177,9 +177,9 @@ class KahootGame(Game):
         cambios = {
             campo: valor.strip()
             for campo, valor in (
-                ("llm_model", settings.kahoot_llm_model),
-                ("llm_base_url", settings.kahoot_llm_base_url),
-                ("llm_api_key", settings.kahoot_llm_api_key),
+                ("llm_model", settings.trivia_llm_model),
+                ("llm_base_url", settings.trivia_llm_base_url),
+                ("llm_api_key", settings.trivia_llm_api_key),
             )
             if valor and valor.strip() != getattr(settings, campo)
         }
@@ -206,7 +206,7 @@ class KahootGame(Game):
         )
 
     async def _lock(self, brief: Brief) -> bool:
-        if not (self.ctx.settings.kahoot_lock_group and brief.questions):
+        if not (self.ctx.settings.trivia_lock_group and brief.questions):
             return False
         return await self.ctx.transport.set_group_locked(True)
 
@@ -221,7 +221,7 @@ class KahootGame(Game):
                 f"{numero}/{total} · {question.text}", list(question.options)
             )
             if poll_id is None:
-                log.warning("kahoot.poll_failed", numero=numero)
+                log.warning("trivia.poll_failed", numero=numero)
                 await self.ctx.transport.send_group(
                     self.t("poll_failed", number=numero)
                 )
@@ -236,7 +236,7 @@ class KahootGame(Game):
                 await self.ctx.transport.delete_group_message(poll_id)
 
             await self.ctx.record(
-                "kahoot.pregunta",
+                "trivia.pregunta",
                 round_no=numero,
                 phase="pregunta",
                 detail={
@@ -256,7 +256,7 @@ class KahootGame(Game):
                 locked = False
                 await self.ctx.transport.set_group_locked(False)
                 await self.ctx.transport.send_group(self.t("unlocked_after_silence"))
-                log.warning("kahoot.unlocked_after_silence", session_id=self.ctx.session_id)
+                log.warning("trivia.unlocked_after_silence", session_id=self.ctx.session_id)
 
             if numero < total and self._breather > 0:
                 await asyncio.sleep(self._breather)
@@ -327,7 +327,7 @@ class KahootGame(Game):
             except Exception as exc:  # noqa: BLE001
                 # Sin nombre se muestra el identificador: feo, pero el
                 # concurso no se cae por no saber cómo se llama alguien.
-                log.warning("kahoot.name_failed", jid=jid, error=str(exc))
+                log.warning("trivia.name_failed", jid=jid, error=str(exc))
 
     async def _publish_results(self) -> None:
         await self._resolve_names()
@@ -392,7 +392,7 @@ class KahootGame(Game):
         filas = self.board.ranking()
         ganador = filas[0][1] if filas and filas[0][2] > 0 else None
         log.info(
-            "kahoot.finished",
+            "trivia.finished",
             session_id=self.ctx.session_id,
             preguntas=len(self.questions),
             participantes=len(filas),

@@ -29,7 +29,7 @@ app/games/my_game/
 └── prompts.py    # prompts and fallback text
 ```
 
-A simple game fits entirely in `game.py`. The split above is the one Werewolf
+A simple game fits entirely in `game.py`. The split above is the one Werewolves
 uses, because it has cyclic phases and shared state.
 
 ## Step 2: the minimal class
@@ -90,7 +90,7 @@ Add the module to `BUILTIN_MODULES` in `app/games/registry.py`:
 ```python
 BUILTIN_MODULES = (
     "app.games.werewolf.game",
-    "app.games.kahoot.game",
+    "app.games.trivia.game",
     "app.games.my_game.game",
 )
 ```
@@ -192,5 +192,5 @@ same checkpointer without mixing. The recursion cap is derived from
 
 **A node that leads into a router cannot pick the path on its own.** If the
 same node is reached from two places and continues differently from each (like
-`evaluar` in Werewolf), store the destination in the state — there it is
+`evaluar` in Werewolves), store the destination in the state — there it is
 `resume_to` — and let the router read it.

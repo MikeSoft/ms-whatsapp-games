@@ -1,7 +1,7 @@
 # Architecture and code layout
 
 > This document is the reference for **writing code**. To play, see the
-> [README](../README.md); for each game's rules, [Werewolf](werewolf.md) and
+> [README](../README.md); for each game's rules, [Werewolves](werewolves.md) and
 > [the quiz](quiz.md).
 
 🌍 **English** · [Español](es/arquitectura.md)
@@ -98,12 +98,12 @@ route or a field, those two files are the only ones touched.
 | `app/games/transport.py` | `Transport` over WAHA, bound to one group | — |
 | `app/games/mentions.py` | Composes messages that tag contacts | — |
 | `app/games/recruit.py` | Natural-language sign-ups (reusable) | Improving sign-up detection |
-| `app/games/werewolf/` | [Werewolf](werewolf.md): LangGraph graph, roles, narrator | — |
+| `app/games/werewolf/` | [Werewolves](werewolves.md): LangGraph graph, roles, narrator | — |
 | `app/games/werewolf/nodes/` | One module per phase: `recruitment`, `night`, `day`, `ending`, plus the shared `base` | The behaviour of a phase |
-| `app/games/kahoot/` | [The quiz](quiz.md): instruction, generation, arithmetic | — |
+| `app/games/trivia/` | [The quiz](quiz.md): instruction, generation, arithmetic | — |
 | `app/games/<game>/` | **Your game** | This is where you write |
 
-The two bundled games are deliberately different inside: Werewolf uses
+The two bundled games are deliberately different inside: Werewolves uses
 LangGraph because it has cyclic phases and shared state, and the quiz is a
 plain loop, because a batch of questions does not justify a graph. Using
 LangGraph is optional.
@@ -189,7 +189,7 @@ or if the provider fails. Everything that calls the LLM has to work with
 `LLM_PROVIDER=none`.
 
 And a structural security rule: **do not hand secrets to the model**. In
-Werewolf the narrator never receives the role assignments, so not even an
+Werewolves the narrator never receives the role assignments, so not even an
 injection through someone's WhatsApp display name could leak them — they are
 not in its context. Pass it only the public facts it needs.
 

@@ -33,7 +33,7 @@ TEXTS: Catalogue = {
         "cancel.done": "🛑 Partida cancelada.",
         "cancel.nothing": "No había ninguna partida que cancelar.",
         "start.which": (
-            "Dime qué juego. Por ejemplo:\n`{prefix}juego hombreslobo`\n\n"
+            "Dime qué juego. Por ejemplo:\n`{prefix}juego werewolves`\n\n"
             "Ver todos: `{prefix}juegos`"
         ),
         "start.unknown": "No conozco el juego «{name}».\nDisponibles: {available}",

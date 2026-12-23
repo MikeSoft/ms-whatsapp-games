@@ -101,7 +101,7 @@ def test_endpoint_de_juegos_lista_el_hombre_lobo(sent):
     with build_client() as client:
         body = client.get("/games").json()
     keys = [game["key"] for game in body["juegos"]]
-    assert "hombreslobo" in keys
+    assert "werewolves" in keys
 
 
 # ================================================================ seguridad
@@ -180,7 +180,7 @@ def test_el_master_puede_listar_juegos_por_whatsapp(sent):
     assert response.status_code == 200
     respuestas = [text for _, text in sent]
     assert any("Juegos disponibles" in text for text in respuestas)
-    assert any("hombreslobo" in text for text in respuestas)
+    assert any("werewolves" in text for text in respuestas)
 
 
 def test_comando_de_un_numero_ajeno_se_ignora(sent):
@@ -202,7 +202,7 @@ def test_estado_sin_partidas(sent):
         snapshot = client.get("/status").json()
     assert any("No hay ninguna partida" in text for _, text in sent)
     assert snapshot["partidas_activas"] == []
-    assert "hombreslobo" in snapshot["juegos_registrados"]
+    assert "werewolves" in snapshot["juegos_registrados"]
 
 
 def test_ayuda_lista_los_comandos(sent):

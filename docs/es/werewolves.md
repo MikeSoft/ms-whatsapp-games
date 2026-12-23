@@ -1,12 +1,12 @@
-# El Hombre Lobo
+# Werewolves
 
 Los Hombres Lobo de Castronegro, dirigido por el bot. Reparte los roles por
 privado, silencia el grupo de noche, recoge las acciones ocultas, narra el
 amanecer y gestiona la votación del día.
 
-[English](../werewolf.md) · 🌍 **Español**
+[English](../werewolves.md) · 🌍 **Español**
 
-- **Comando**: `#juego hombreslobo` · alias `hombres lobo`, `hombre lobo`,
+- **Comando**: `#juego werewolves` · alias `hombres lobo`, `hombre lobo`,
   `loboso`, `lobos`, `lobo`, `werewolf`, `castronegro`, `hl`
 - **No necesita el sufijo `ia`**: la narración del modelo es parte de
   cómo se juega, así que lo declara en su ficha (`needs_llm=True`) y el
@@ -20,7 +20,7 @@ amanecer y gestiona la votación del día.
 ## Cómo se ve una partida
 
 ```
-Máster  ›  #juego hombreslobo
+Máster  ›  #juego werewolves
 
 Bot     ›  🌫️ Una niebla densa baja de la montaña…
            🐺 EL HOMBRE LOBO — se abren las inscripciones.

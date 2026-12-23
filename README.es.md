@@ -21,8 +21,8 @@ decide quién muere, quién gana ni qué voto cuenta. Todo se juega igual con
 
 | Juego | Comando | Qué es |
 |---|---|---|
-| [🐺 El Hombre Lobo](docs/es/hombreslobo.md) | `#juego hombreslobo` | Los lobos devoran de noche; la aldea lincha de día. Roles por privado, grupo silenciado de noche, votación de día |
-| [🧠 Concurso](docs/es/kahoot.md) | `#juego kahoot <tema>` | Preguntas contrarreloj. El cuestionario lo escribe el modelo y se juega por encuestas |
+| [🐺 Werewolves](docs/es/werewolves.md) | `#juego werewolves` | Los lobos devoran de noche; la aldea lincha de día. Roles por privado, grupo silenciado de noche, votación de día |
+| [🧠 Concurso](docs/es/trivia.md) | `#juego trivia <tema>` | Preguntas contrarreloj. El cuestionario lo escribe el modelo y se juega por encuestas |
 
 > [!NOTE]
 > **Alcance.** Un solo número de bot: el de la sesión de WAHA que se configure.
@@ -30,7 +30,7 @@ decide quién muere, quién gana ni qué voto cuenta. Todo se juega igual con
 > independiente y se juega donde se pide— y obedece a **varios másteres**.
 
 ```
-Máster  ›  #juego hombreslobo
+Máster  ›  #juego werewolves
 
 Bot     ›  🌫️ Una niebla densa baja de la montaña…
            🐺 EL HOMBRE LOBO — se abren las inscripciones.
@@ -124,7 +124,7 @@ Y desde el WhatsApp de un máster, en el grupo:
 
 ```
 #juegos
-#juego hombreslobo
+#juego werewolves
 ```
 
 ### Si tu WAHA ya existe
@@ -210,7 +210,7 @@ El prefijo es configurable con `COMMAND_PREFIX`; por defecto `#`.
 
 Tolera mayúsculas y acentos: `#Juego`, `#CATÁLOGO` y `#cancelar` funcionan
 igual. Lo que se escriba **detrás del nombre** llega al juego como instrucción,
-así que `#juego kahoot 15 preguntas de cine` pide quince preguntas de cine.
+así que `#juego trivia 15 preguntas de cine` pide quince preguntas de cine.
 
 **Se juega en el grupo desde el que se pide**, siempre. Por privado no hay
 grupo del que deducirlo, así que sólo se admite `#cancelar` cuando hay una
@@ -299,8 +299,8 @@ planos, para motores de WAHA que no resuelvan menciones.
 
 | Documento | De qué habla |
 |---|---|
-| [`docs/es/hombreslobo.md`](docs/es/hombreslobo.md) | Roles, reparto, el grafo de fases, la narración y sus límites |
-| [`docs/es/kahoot.md`](docs/es/kahoot.md) | La instrucción del comando, generación y validación de preguntas, puntuación |
+| [`docs/es/werewolves.md`](docs/es/werewolves.md) | Roles, reparto, el grafo de fases, la narración y sus límites |
+| [`docs/es/trivia.md`](docs/es/trivia.md) | La instrucción del comando, generación y validación de preguntas, puntuación |
 | [`docs/es/arquitectura.md`](docs/es/arquitectura.md) | Mapa del código, los contratos de un juego, concurrencia |
 | [`docs/es/juego-nuevo.md`](docs/es/juego-nuevo.md) | El paso a paso para añadir un juego |
 | [`docs/es/desarrollo.md`](docs/es/desarrollo.md) | Entorno, la suite de pruebas y cómo depurar contra WAHA |
@@ -358,4 +358,4 @@ Añadir un juego es un camino trillado:
 Construido sobre [WAHA](https://waha.devlike.pro/) como pasarela de WhatsApp,
 [FastAPI](https://fastapi.tiangolo.com/) para el servicio y
 [LangGraph](https://langchain-ai.github.io/langgraph/) para la máquina de
-estados de El Hombre Lobo.
+estados de Werewolves.

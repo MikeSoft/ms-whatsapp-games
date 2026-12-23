@@ -20,8 +20,8 @@ who wins or whose vote counts. Everything plays fine with `LLM_PROVIDER=none`.
 
 | Game | Command | What it is |
 |---|---|---|
-| [🐺 Werewolf](docs/werewolf.md) | `#juego hombreslobo` | Wolves feed at night, the village lynches by day. Roles by DM, group muted at night, public vote by day |
-| [🧠 Quiz](docs/quiz.md) | `#juego kahoot <topic>` | A race-the-clock quiz. The model writes the questions and it is played through WhatsApp polls |
+| [🐺 Werewolves](docs/werewolves.md) | `#juego werewolves` | Wolves feed at night, the village lynches by day. Roles by DM, group muted at night, public vote by day |
+| [🧠 Quiz](docs/quiz.md) | `#juego trivia <topic>` | A race-the-clock quiz. The model writes the questions and it is played through WhatsApp polls |
 
 > [!NOTE]
 > Games ship in Spanish and play in English too: set `GAME_LANGUAGE=en` and
@@ -124,7 +124,7 @@ And from a master's WhatsApp, inside the group:
 
 ```
 #juegos
-#juego hombreslobo
+#juego werewolves
 ```
 
 ### Using an existing WAHA
@@ -210,7 +210,7 @@ The prefix is configurable through `COMMAND_PREFIX`; `#` by default.
 
 Case and accents are forgiving: `#Juego`, `#CATÁLOGO` and `#cancelar` all work.
 Whatever is written **after the name** reaches the game as an instruction, so
-`#juego kahoot 15 preguntas de cine` asks for fifteen questions about cinema.
+`#juego trivia 15 preguntas de cine` asks for fifteen questions about cinema.
 
 **A game is played in the group it was asked for**, always. A private chat has
 no group to infer, so only `#cancelar` is accepted there, and only when a
@@ -299,7 +299,7 @@ to plain names, for WAHA engines that do not resolve mentions.
 
 | Document | What it covers |
 |---|---|
-| [`docs/werewolf.md`](docs/werewolf.md) | Roles, dealing, the phase graph, the narration and its limits |
+| [`docs/werewolves.md`](docs/werewolves.md) | Roles, dealing, the phase graph, the narration and its limits |
 | [`docs/quiz.md`](docs/quiz.md) | The command instruction, question generation and validation, scoring |
 | [`docs/architecture.md`](docs/architecture.md) | Code map, the contracts a game implements, concurrency |
 | [`docs/new-game.md`](docs/new-game.md) | Step by step for adding a game |
@@ -357,5 +357,5 @@ walks through it end to end.
 
 Built on [WAHA](https://waha.devlike.pro/) for the WhatsApp gateway,
 [FastAPI](https://fastapi.tiangolo.com/) for the service and
-[LangGraph](https://langchain-ai.github.io/langgraph/) for the Werewolf state
+[LangGraph](https://langchain-ai.github.io/langgraph/) for the Werewolves state
 machine.

@@ -97,8 +97,8 @@ class WerewolfGame(Game):
     """Máster de una partida de El Hombre Lobo por WhatsApp."""
 
     spec = GameSpec(
-        key="hombreslobo",
-        title="El Hombre Lobo",
+        key="werewolves",
+        title="Werewolves",
         tagline="Los lobos devoran de noche; la aldea lincha de día.",
         aliases=(
             "hombres lobo",
@@ -124,7 +124,7 @@ class WerewolfGame(Game):
         ),
         i18n={
             "en": {
-                "title": "Werewolf",
+                "title": "Werewolves",
                 "tagline": "Wolves feed at night; the village lynches by day.",
                 "how_to": (
                     "Roles are dealt by private chat (wolves, seer, witch, hunter, "

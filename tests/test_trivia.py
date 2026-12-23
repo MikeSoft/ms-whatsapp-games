@@ -9,9 +9,9 @@ import pytest
 from app.config import Settings
 from app.core.inbox import MemoryInbox
 from app.core.llm import LLMClient
-from app.games.kahoot.brief import Brief, parse_brief
-from app.games.kahoot.game import KahootGame
-from app.games.kahoot.questions import (
+from app.games.trivia.brief import Brief, parse_brief
+from app.games.trivia.game import TriviaGame
+from app.games.trivia.questions import (
     Question,
     fallback_questions,
     generate,
@@ -168,10 +168,10 @@ def _mesa(
     transport = FakeTransport()
     inbox = MemoryInbox()
     resolved = settings or make_settings(
-        llm_provider="deepseek", llm_api_key="sk-de-prueba", kahoot_lock_group=lock
+        llm_provider="deepseek", llm_api_key="sk-de-prueba", trivia_lock_group=lock
     )
     ctx = make_context(
-        settings=resolved, transport=transport, inbox=inbox, session_id="s-kahoot"
+        settings=resolved, transport=transport, inbox=inbox, session_id="s-trivia"
     )
 
     async def sin_red(self, system, user, **kwargs):
@@ -185,7 +185,7 @@ def _mesa(
         contador["n"] += 1
         for jid, eleccion in votos(contador["n"], options):
             await inbox.push(
-                "s-kahoot",
+                "s-trivia",
                 inbound(
                     jid, "", scope=Scope.GROUP, poll_options=[eleccion],
                     name={ANA: "Ana", BETO: "Beto"}.get(jid) if con_nombre else None,
@@ -205,7 +205,7 @@ async def test_una_tanda_completa_puntua_y_ordena(monkeypatch):
         return [(ANA, correcta), (BETO, fallo)]
 
     ctx, transport, _ = _mesa(monkeypatch, votos)
-    juego = KahootGame(ctx, brief=_rapido(), breather=0, rng=random.Random(1))
+    juego = TriviaGame(ctx, brief=_rapido(), breather=0, rng=random.Random(1))
     result = await juego.run()
 
     assert result.status == "finished"
@@ -232,7 +232,7 @@ async def test_una_tanda_completa_puntua_y_ordena(monkeypatch):
 async def test_cada_encuesta_se_retira_al_cerrarse(monkeypatch):
     """Una pregunta ya cerrada no puede quedar votable en el chat."""
     ctx, transport, _ = _mesa(monkeypatch, lambda n, o: [(ANA, o[0])])
-    juego = KahootGame(ctx, brief=_rapido(), breather=0)
+    juego = TriviaGame(ctx, brief=_rapido(), breather=0)
     await juego.run()
 
     assert len(transport.polls) == 3
@@ -241,7 +241,7 @@ async def test_cada_encuesta_se_retira_al_cerrarse(monkeypatch):
 
 async def test_el_grupo_se_cierra_para_jugar_y_se_reabre_al_final(monkeypatch):
     ctx, transport, _ = _mesa(monkeypatch, lambda n, o: [(ANA, o[0])])
-    await KahootGame(ctx, brief=_rapido(), breather=0).run()
+    await TriviaGame(ctx, brief=_rapido(), breather=0).run()
 
     assert transport.lock_history[0] is True
     assert transport.locked is False
@@ -255,7 +255,7 @@ async def test_si_nadie_responde_la_primera_se_reabre_el_grupo(monkeypatch):
     vez de jugar la tanda entera en el vacío.
     """
     ctx, transport, _ = _mesa(monkeypatch, lambda n, o: [])
-    await KahootGame(ctx, brief=_rapido(), breather=0).run()
+    await TriviaGame(ctx, brief=_rapido(), breather=0).run()
 
     assert transport.lock_history[0] is True
     # Se reabre ya en la primera pregunta, sin esperar al final.
@@ -273,7 +273,7 @@ async def test_el_ultimo_voto_de_cada_persona_es_el_que_cuenta(monkeypatch):
         return [(ANA, fallo), (ANA, correcta)]
 
     ctx, _transport, _ = _mesa(monkeypatch, votos)
-    juego = KahootGame(ctx, brief=_rapido(), breather=0)
+    juego = TriviaGame(ctx, brief=_rapido(), breather=0)
     result = await juego.run()
 
     assert result.players == [{"nombre": "Ana", "aciertos": 3}]
@@ -284,12 +284,12 @@ async def test_marcar_varias_opciones_no_es_acertar(monkeypatch):
 
     async def marca_todo(question: str, options: list[str]) -> None:
         await inbox.push(
-            "s-kahoot",
+            "s-trivia",
             inbound(ANA, "", scope=Scope.GROUP, poll_options=list(options), name="Ana"),
         )
 
     transport.on_poll = marca_todo
-    result = await KahootGame(ctx, brief=_rapido(), breather=0).run()
+    result = await TriviaGame(ctx, brief=_rapido(), breather=0).run()
 
     assert result.players == [{"nombre": "Ana", "aciertos": 0}]
 
@@ -301,10 +301,10 @@ async def test_un_voto_de_la_pregunta_anterior_no_cuenta_en_la_siguiente(monkeyp
     async def vota_tarde(question: str, options: list[str]) -> None:
         # Siempre vota "Roma", pero declarando que es de la encuesta 1.
         mensaje = inbound(ANA, "", scope=Scope.GROUP, poll_options=["Roma"], name="Ana")
-        await inbox.push("s-kahoot", mensaje.model_copy(update={"poll_id": "poll-1"}))
+        await inbox.push("s-trivia", mensaje.model_copy(update={"poll_id": "poll-1"}))
 
     transport.on_poll = vota_tarde
-    juego = KahootGame(ctx, brief=_rapido(), breather=0)
+    juego = TriviaGame(ctx, brief=_rapido(), breather=0)
     result = await juego.run()
 
     # Sólo se le cuenta la pregunta 1, cuya respuesta correcta no es Roma.
@@ -316,7 +316,7 @@ async def test_sin_modelo_se_juega_con_el_banco_y_se_avisa(monkeypatch):
     ctx, transport, _ = _mesa(
         monkeypatch, lambda n, o: [(ANA, o[0])], settings=make_settings()
     )
-    juego = KahootGame(ctx, brief=_rapido(), breather=0)
+    juego = TriviaGame(ctx, brief=_rapido(), breather=0)
     result = await juego.run()
 
     assert result.status == "finished"
@@ -326,7 +326,7 @@ async def test_sin_modelo_se_juega_con_el_banco_y_se_avisa(monkeypatch):
 
 async def test_cancelar_reabre_el_grupo(monkeypatch):
     ctx, transport, _ = _mesa(monkeypatch, lambda n, o: [])
-    await KahootGame(ctx, brief=_rapido(), breather=0).on_cancel()
+    await TriviaGame(ctx, brief=_rapido(), breather=0).on_cancel()
 
     assert transport.locked is False
     assert "cancelado" in transport.group_text()
@@ -349,7 +349,7 @@ async def test_sin_menciones_la_clasificacion_cae_al_nombre_resuelto(monkeypatch
     )
     transport.contact_names[ANA] = "Paula Jara"
 
-    await KahootGame(ctx, brief=_rapido(), breather=0).run()
+    await TriviaGame(ctx, brief=_rapido(), breather=0).run()
 
     clasificacion, menciones = transport.group_matching("CLASIFICACIÓN")[0]
     assert "Paula Jara" in clasificacion
@@ -376,7 +376,7 @@ async def test_el_nombre_se_pide_una_sola_vez_por_persona(monkeypatch):
         return await original(jid)
 
     transport.contact_name = contando
-    await KahootGame(ctx, brief=_rapido(), breather=0).run()
+    await TriviaGame(ctx, brief=_rapido(), breather=0).run()
 
     assert pedidos == [ANA]
 
@@ -440,7 +440,7 @@ async def test_a_igualdad_de_aciertos_gana_quien_respondio_antes(monkeypatch):
         return [(BETO, correcta), (ANA, correcta)]
 
     ctx, _transport, _ = _mesa(monkeypatch, votos)
-    result = await KahootGame(ctx, brief=_rapido(), breather=0).run()
+    result = await TriviaGame(ctx, brief=_rapido(), breather=0).run()
 
     assert result.players == [
         {"nombre": "Beto", "aciertos": 3},
@@ -465,7 +465,7 @@ async def test_responder_rapido_y_mal_no_da_ventaja(monkeypatch):
         return [(BETO, correcta), (ANA, correcta)]
 
     ctx, _transport, _ = _mesa(monkeypatch, votos)
-    result = await KahootGame(ctx, brief=_rapido(), breather=0).run()
+    result = await TriviaGame(ctx, brief=_rapido(), breather=0).run()
 
     # Ana acierta 3 y Beto 2: no hay empate que desempatar.
     assert result.players == [
@@ -491,7 +491,7 @@ async def test_cambiar_de_respuesta_no_conserva_la_rapidez_del_primer_intento(
         return [(BETO, fallo), (ANA, correcta), (BETO, correcta)]
 
     ctx, _transport, _ = _mesa(monkeypatch, votos)
-    result = await KahootGame(ctx, brief=_rapido(), breather=0).run()
+    result = await TriviaGame(ctx, brief=_rapido(), breather=0).run()
 
     assert result.players == [
         {"nombre": "Ana", "aciertos": 3},
@@ -585,9 +585,9 @@ def test_dos_preguntas_distintas_del_mismo_tema_sí_conviven():
     assert len(parse_questions({"preguntas": crudas}, options=3)) == 2
 
 
-def _juego(**overrides) -> KahootGame:
+def _juego(**overrides) -> TriviaGame:
     ctx = make_context(settings=make_settings(**overrides), transport=FakeTransport())
-    return KahootGame(ctx, brief=_rapido(), breather=0)
+    return TriviaGame(ctx, brief=_rapido(), breather=0)
 
 
 def test_el_concurso_puede_usar_un_modelo_distinto_al_de_la_narracion():
@@ -600,7 +600,7 @@ def test_el_concurso_puede_usar_un_modelo_distinto_al_de_la_narracion():
         llm_provider="deepseek",
         llm_api_key="sk-de-prueba",
         llm_model="deepseek-chat",
-        kahoot_llm_model="deepseek-flash",
+        trivia_llm_model="deepseek-flash",
     )
     assert juego._llm() is not juego.ctx.llm
     assert juego._llm()._settings.llm_model == "deepseek-flash"
@@ -615,7 +615,7 @@ def test_sin_modelo_propio_se_usa_el_general():
 
 def test_el_modelo_propio_no_enciende_un_llm_que_venia_apagado():
     """Elegir *con cuál* no es decidir *si*: eso lo decide el orquestador."""
-    juego = _juego(llm_provider="none", kahoot_llm_model="deepseek-flash")
+    juego = _juego(llm_provider="none", trivia_llm_model="deepseek-flash")
 
     assert juego.ctx.llm.available is False
     assert juego._llm() is juego.ctx.llm
@@ -699,7 +699,7 @@ async def test_con_el_endurecido_apagado_solo_hay_una_pasada(monkeypatch):
 
     monkeypatch.setattr(LLMClient, "complete_json", responde)
 
-    b = parse_brief("3 preguntas con 3 opciones", make_settings(kahoot_harden=False))
+    b = parse_brief("3 preguntas con 3 opciones", make_settings(trivia_harden=False))
     await generate(LLMClient(_con_modelo()), b, rng=random.Random(1))
 
     assert len(llamadas) == 1
@@ -753,10 +753,10 @@ async def test_el_esfuerzo_de_razonamiento_llega_al_modelo(monkeypatch):
 
     monkeypatch.setattr(LLMClient, "complete_json", responde)
 
-    con = make_settings(kahoot_harden=False, kahoot_llm_reasoning_effort="low")
+    con = make_settings(trivia_harden=False, trivia_llm_reasoning_effort="low")
     await generate(LLMClient(_con_modelo()), parse_brief("3 preguntas", con))
     assert vistos == ["low"]
 
-    sin = make_settings(kahoot_harden=False)
+    sin = make_settings(trivia_harden=False)
     await generate(LLMClient(_con_modelo()), parse_brief("3 preguntas", sin))
     assert vistos[-1] == ""

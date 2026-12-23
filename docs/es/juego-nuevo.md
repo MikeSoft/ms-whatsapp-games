@@ -26,7 +26,7 @@ app/games/mi_juego/
 ```
 
 Un juego sencillo cabe entero en `game.py`. La separación de arriba es la que
-usa El Hombre Lobo porque tiene fases cíclicas y estado compartido.
+usa Werewolves porque tiene fases cíclicas y estado compartido.
 
 ## Paso 2: la clase mínima
 
@@ -85,7 +85,7 @@ Añade el módulo a `BUILTIN_MODULES` en `app/games/registry.py`:
 ```python
 BUILTIN_MODULES = (
     "app.games.werewolf.game",
-    "app.games.kahoot.game",
+    "app.games.trivia.game",
     "app.games.mi_juego.game",
 )
 ```
@@ -187,5 +187,5 @@ mismo checkpointer sin mezclarse. El tope de recursión se deriva de
 
 **Un nodo que llega a un router no puede decidir el camino por sí solo.** Si un
 mismo nodo se alcanza desde dos sitios y de cada uno sigue distinto (como
-`evaluar` en El Hombre Lobo), guarda el destino en el estado — ahí es
+`evaluar` en Werewolves), guarda el destino en el estado — ahí es
 `resume_to`— y que el router lo lea.

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from app.games.kahoot.arithmetic import check, evaluate, find_expression
-from app.games.kahoot.questions import parse_questions
+from app.games.trivia.arithmetic import check, evaluate, find_expression
+from app.games.trivia.questions import parse_questions
 
 
 # ======================================================== evaluar sin eval

@@ -16,7 +16,7 @@ class Command:
 
     ``args`` trae sólo lo que no es un modificador conocido, porque el nombre
     de un juego puede llevar varias palabras (``hombres lobo``) y hay que
-    poder distinguirlo de un flag que va detrás (``hombreslobo ia``).
+    poder distinguirlo de un flag que va detrás (``werewolves ia``).
     """
 
     name: str
